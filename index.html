@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#111114" />
+    <meta name="color-scheme" content="dark light" />
+    <meta
+      name="description"
+      content="Aura — appreciate real contributions. Give Aura, build reputation, get discovered."
+    />
+    <title>Aura</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23B8A9FF'/%3E%3Cstop offset='1' stop-color='%237357FF'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='9' fill='url(%23g)'/%3E%3Cpath d='M16 7l6.5 18h-4l-1.2-3.6h-6.6L9.5 25h-4L12 7h4zm-.4 5.4l-2.2 6.4h4.4l-2.2-6.4z' fill='%23111114'/%3E%3C/svg%3E"
+    />
+    <!--
+      Splash paint happens before React boots (Design Spec §10.1 / §24):
+      the first meaningful pixels are inline CSS + inline markup, so the app
+      never shows a blank white frame on a slow mobile network.
+    -->
+    <style>
+      html { background: #111114; }
+      #boot {
+        position: fixed; inset: 0; display: grid; place-items: center;
+        background: radial-gradient(120% 80% at 50% 0%, #241d4d 0%, #111114 62%);
+        font: 500 14px/1.4 system-ui, sans-serif; color: #b8a9ff;
+      }
+      #boot .m {
+        width: 56px; height: 56px; border-radius: 17px;
+        background: linear-gradient(140deg, #b8a9ff, #7357ff);
+        display: grid; place-items: center; color: #111114;
+        font: 800 30px/1 system-ui, sans-serif;
+        animation: bp 1.4s ease-in-out infinite;
+      }
+      @keyframes bp { 0%,100% { transform: scale(1); opacity: .92 } 50% { transform: scale(1.06); opacity: 1 } }
+      @media (prefers-reduced-motion: reduce) { #boot .m { animation: none } }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <div id="boot" role="status" aria-label="Loading Aura"><div class="m">A</div></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
