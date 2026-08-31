@@ -15,6 +15,7 @@ import { cx } from '../../lib/format';
 import { Button, Field, Input } from '../../components/foundation';
 import { InlineError } from '../../components/feedback';
 import { BrandMark } from '../../components/navigation';
+import { DUMMY_API } from '../../api/dummy';
 
 type Mode = 'login' | 'signup';
 
@@ -34,7 +35,9 @@ const authenticate = (mode: Mode, identifier: string, username: string, password
 
 export default function Auth() {
   const [mode, setMode] = useState<Mode>('login');
-  const [identifier, setIdentifier] = useState('alice@aura.local');
+  // The dummy backend seeds a demo account; a live build starts with an empty field
+  // rather than a suggestion that will not authenticate against a real API.
+  const [identifier, setIdentifier] = useState(DUMMY_API ? 'demo@aura.local' : '');
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [touched, setTouched] = useState<Record<string, boolean>>({});
@@ -117,6 +120,14 @@ export default function Auth() {
             </button>
           ))}
         </div>
+
+        {DUMMY_API && mode === 'login' && (
+          <p className="t-micro dim auth-legal">
+            Demo build — this app runs entirely in your browser. Log in as{' '}
+            <strong>demo@aura.local</strong> with any password, or sign up for a fresh,
+            empty account.
+          </p>
+        )}
 
         <form className="auth-form" onSubmit={onSubmit} noValidate>
           <Field label={mode === 'login' ? 'Email or username' : 'Email'} error={show('identifier')}>

@@ -16,6 +16,8 @@ import { Icon } from '../../design-system/Icon';
 import { Button, Divider, Switch } from '../../components/foundation';
 import { toast } from '../../components/feedback';
 import { TopAppBar } from '../../components/navigation';
+import { DUMMY_API, reseedDummyWorld } from '../../api/dummy';
+import { clearSession } from '../../api/tokens';
 
 export default function Settings() {
   const state = session.useSelector((s) => s);
@@ -142,6 +144,33 @@ export default function Settings() {
             onChange={(v) => setFlag('saveAndShare', v)}
           />
         </section>
+
+        {DUMMY_API && (
+          <section className="card settings-group">
+            <div className="settings-head">
+              <h2 className="t-h3">Demo data</h2>
+              <p className="t-caption muted">
+                This build has no server. A seeded world — people, posts, comments and an Aura
+                ledger — lives in this browser, and everything you post or give is written back to
+                it. Nothing leaves the tab.
+              </p>
+            </div>
+            <Divider spacing="sm" />
+            <Button
+              variant="ghost"
+              onClick={() => {
+                // Reseeding invalidates any account created since, so the session goes
+                // with it rather than pointing at a user that no longer exists.
+                void reseedDummyWorld().then(() => {
+                  clearSession();
+                  location.reload();
+                });
+              }}
+            >
+              Reset demo data
+            </Button>
+          </section>
+        )}
 
         <section className="card settings-group">
           <div className="settings-head">

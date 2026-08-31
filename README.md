@@ -8,20 +8,68 @@ Every MVP screen in §10 is implemented with real loading, empty, error and succ
 states, and the design tokens from §4–§7 as the single source of styling.
 
 ```bash
-../dev.sh        # everything: database, API, worker, and this app
+npm install
+npm run dev      # http://localhost:5173 — no backend required
 ```
 
-Or, against a backend that is already running:
+Log in as **demo@aura.local** with any password, or sign up to see the app from a
+genuinely empty account.
 
 ```bash
-npm install
-npm run dev      # http://localhost:5173, proxying /api to localhost:3000
 npm run build    # typecheck + production build
 npm run preview  # serve the build
 ```
 
-Configuration is in [.env.example](.env.example); the defaults work against a local
-backend. `VITE_API_URL` points the app at a deployed API instead.
+---
+
+## It runs without a backend
+
+By default this app talks to a **dummy backend that runs in the tab** — a seeded
+world of people, posts, comments and an Aura ledger, living in `localStorage`.
+Nothing leaves the browser, and there is no server to start.
+
+It is installed *underneath* the HTTP layer rather than in place of the API client,
+which is the point:
+
+```
+routes → client.ts → http.ts → ┬─ fetch()            VITE_API_MODE=live
+                               └─ src/api/dummy/     VITE_API_MODE=dummy (default)
+```
+
+Everything above that fork is the real implementation, running for real: `{data,
+meta}` envelopes, the error-code → product-copy map, retry-with-jitter on safe
+requests only, single-flight token refresh with rotation, and idempotency keys
+scoped to a user intent. The dummy answers with a genuine `Response`, so switching
+to a live API changes one environment variable and no code.
+
+The consequences are the interesting part:
+
+- **Errors are real HTTP errors.** Giving Aura to your own post returns 422
+  `NOT_ELIGIBLE` and you see the copy a live backend would have triggered — not a
+  happy path with the branch hidden.
+- **Nothing on screen is a stored number.** Aura totals, follower counts, comment
+  counts and leaderboard ranks are all derived from the ledger and the follow set,
+  so one award moves the post, the author's profile, their rank and the recipient's
+  Activity feed at once. They cannot disagree.
+- **Retries are safe.** Replay an idempotency key and you get the first response
+  back, not a second award.
+- **Writes persist.** Post something, reload, it is still there. Settings →
+  **Reset demo data** reseeds the world.
+
+The seed is fixed, so two people opening the prototype see the same numbers and can
+talk about them. Media is a deterministic gradient drawn from the asset id — no
+image hosting, no network fetch, and the upload flow reports simulated progress
+rather than sending bytes anywhere.
+
+### Pointing it at a real API
+
+```bash
+VITE_API_MODE=live npm run dev              # proxies /api to localhost:3000
+VITE_API_URL=https://api.example.com/api/v1 npm run build   # implies live
+```
+
+Full configuration is in [.env.example](.env.example). With a backend running, the
+whole stack starts with `../dev.sh`.
 
 ---
 
@@ -74,6 +122,10 @@ src/
     safety/        report, block, moderation states (§22)
   lib/             async/submit/focus-trap hooks, formatting
   state/           session, theme, feature flags, Aura budget
+  api/dummy/
+    content.ts     the seeded world, written by hand
+    world.ts       records, persistence, and every derived number
+    server.ts      the Document 05 contract, implemented in the tab
 ```
 
 ---
@@ -140,8 +192,9 @@ text and the composer nudges for it.
 
 ## Talking to the backend
 
-`src/api/` is the whole seam, and the four decisions inside it are described in the
-[root README](../README.md#how-the-two-halves-connect): a proxied relative base URL,
+`src/api/` is the whole seam — which is why the dummy backend could be installed
+inside it without a screen noticing — and the four decisions inside it are described
+in the [root README](../README.md#how-the-two-halves-connect): a proxied relative base URL,
 single-flight token refresh, retries only where they are safe, and idempotency keys
 scoped to a user intent rather than a request.
 

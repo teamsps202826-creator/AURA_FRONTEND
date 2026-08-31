@@ -25,6 +25,7 @@
 
 import { del, get, patch, post, refreshSession, adoptSession, ApiError, failure, newIdempotencyKey } from './http';
 import { clearSession, getSession } from './tokens';
+import { DUMMY_API, simulateUpload } from './dummy';
 import {
   cachedUsers,
   forgetUsers,
@@ -297,6 +298,14 @@ function putWithProgress(
   headers: Record<string, string>,
   onProgress?: (pct: number) => void,
 ): Promise<void> {
+  /*
+   * The one place bytes would leave the tab, and the one place the dummy backend
+   * cannot intercept — this PUT goes to object storage, not to the API. With no
+   * storage to sign a URL for, progress is simulated over a realistic interval so
+   * the §10.5 upload states still run their full course.
+   */
+  if (DUMMY_API) return simulateUpload(file.size, onProgress);
+
   return new Promise((resolve, reject) => {
     const xhr = new XMLHttpRequest();
     xhr.open('PUT', url, true);

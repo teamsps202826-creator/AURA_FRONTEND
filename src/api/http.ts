@@ -26,6 +26,7 @@
  */
 
 import { API_BASE, REQUEST_TIMEOUT_MS, RETRY } from './config';
+import { DUMMY_API, dummyFetch } from './dummy';
 import {
   clearSession,
   getAccessToken,
@@ -102,6 +103,17 @@ function coarseCode(status: number): ApiError['code'] {
 }
 
 const OFFLINE = new ApiError("You're offline. We'll retry when you're back.", 'network', 'OFFLINE');
+
+/*
+ * Where requests actually go.
+ *
+ * The dummy backend answers with a real `Response`, so it drops in at exactly this
+ * point and nothing below it changes: envelopes, error codes, retries, refresh and
+ * idempotency all run against it as written. That is the reason the seam is here and
+ * not in `client.ts` — a mock at the client level would have skipped every one of
+ * them, and those are the parts most worth being able to see working.
+ */
+const transport: typeof fetch = DUMMY_API ? dummyFetch : (input, init) => globalThis.fetch(input, init);
 
 /* ---- request -------------------------------------------------------------- */
 
@@ -230,7 +242,7 @@ async function send<T>(method: Method, path: string, options: RequestOptions): P
 
   let response: Response;
   try {
-    response = await fetch(buildUrl(path, options.query), {
+    response = await transport(buildUrl(path, options.query), {
       method,
       headers,
       body: options.body === undefined ? undefined : JSON.stringify(options.body),

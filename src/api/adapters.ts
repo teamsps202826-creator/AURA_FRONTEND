@@ -326,19 +326,21 @@ function notificationKind(type: string): NotificationKind {
  * Notification copy is composed here rather than sent by the API: the wording is a
  * design decision (§10.8 grouping), and the payload carries the facts needed to
  * write any sentence the design later wants.
+ *
+ * This is the predicate only — "gave you +5 Aura." — because the row renders the
+ * actor and the "and 2 others" itself, next to their avatar. Naming them here too
+ * printed the name twice.
  */
 function notificationBody(api: ApiNotification, kind: NotificationKind): string {
-  const actor = api.actor?.display_name ?? 'Someone';
-  const others = api.group_count > 1 ? ` and ${api.group_count - 1} ${api.group_count === 2 ? 'other' : 'others'}` : '';
   const amount = Number(api.payload.amount ?? 0);
 
   switch (kind) {
     case 'aura':
-      return `${actor}${others} gave you ${amount > 0 ? `+${amount} ` : ''}Aura.`;
+      return `gave you ${amount > 0 ? `+${amount} ` : ''}Aura.`;
     case 'mention':
-      return `${actor}${others} replied to you.`;
+      return 'replied to you.';
     case 'follow':
-      return `${actor}${others} started following you.`;
+      return 'started following you.';
     default:
       return typeof api.payload.message === 'string' ? api.payload.message : 'Something happened on your account.';
   }
@@ -352,6 +354,7 @@ export function toNotification(api: ApiNotification): AuraNotification {
     id: api.id,
     kind,
     actorId: api.actor?.id ?? null,
+    groupCount: Math.max(1, api.group_count),
     amount: typeof api.payload.amount === 'number' ? api.payload.amount : undefined,
     body: notificationBody(api, kind),
     createdAt: epoch(api.created_at),

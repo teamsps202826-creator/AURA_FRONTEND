@@ -273,7 +273,7 @@ export function NotificationItem({
   onOpen: (item: AuraNotification) => void;
 }) {
   const actor = item.actorId ? peekUser(item.actorId) : undefined;
-  const others = (item.groupedActorIds?.length ?? 0) - 1;
+  const others = item.groupCount - 1;
 
   const glyph =
     item.kind === 'aura' ? 'aura-fill' : item.kind === 'mention' ? 'comment' : item.kind === 'follow' ? 'user' : 'settings';

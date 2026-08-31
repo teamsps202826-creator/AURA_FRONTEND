@@ -86,8 +86,12 @@ export interface AuraNotification {
   id: ID;
   kind: NotificationKind;
   actorId: ID | null;
-  /** Actors folded into one row by the grouping policy (§10.8). */
-  groupedActorIds?: ID[];
+  /**
+   * How many notifications this row folds together (§10.8). The API sends one
+   * representative actor and a count, not the whole list, so this is a number
+   * rather than a set of ids — 1 means the row stands for itself.
+   */
+  groupCount: number;
   amount?: number;
   body: string;
   createdAt: number;
